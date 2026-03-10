@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  parent
+  mentor
+}
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  email         String   @unique @db.VarChar(255)
+  password_hash String   @db.Text
+  role          Role
+  full_name     String   @db.VarChar(255)
+  created_at    DateTime @default(now()) @db.Timestamptz()
+  updated_at    DateTime @default(now()) @updatedAt @db.Timestamptz()
+
+  students Student[]
+  lessons  Lesson[]
+  bookings Booking[]
+
+  @@map("users")
+}
+
+model Student {
+  id         String   @id @default(uuid()) @db.Uuid
+  parent_id  String   @db.Uuid
+  full_name  String   @db.VarChar(255)
+  age        Int?
+  created_at DateTime @default(now()) @db.Timestamptz()
+
+  parent     User               @relation(fields: [parent_id], references: [id], onDelete: Cascade)
+  bookings   Booking[]
+  attendances SessionAttendee[]
+
+  @@map("students")
+}
+
+model Lesson {
+  id          String   @id @default(uuid()) @db.Uuid
+  mentor_id   String   @db.Uuid
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  created_at  DateTime @default(now()) @db.Timestamptz()
+
+  mentor   User      @relation(fields: [mentor_id], references: [id], onDelete: Cascade)
+  bookings Booking[]
+  sessions Session[]
+
+  @@map("lessons")
+}
+
+model Booking {
+  id         String   @id @default(uuid()) @db.Uuid
+  student_id String   @db.Uuid
+  lesson_id  String   @db.Uuid
+  booked_by  String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz()
+
+  student Student @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  lesson  Lesson  @relation(fields: [lesson_id], references: [id], onDelete: Cascade)
+  parent  User    @relation(fields: [booked_by], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, lesson_id])
+  @@map("bookings")
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  lesson_id  String   @db.Uuid
+  date       DateTime @db.Timestamptz()
+  topic      String   @db.VarChar(255)
+  summary    String?  @db.Text
+  created_at DateTime @default(now()) @db.Timestamptz()
+
+  lesson    Lesson            @relation(fields: [lesson_id], references: [id], onDelete: Cascade)
+  attendees SessionAttendee[]
+
+  @@map("sessions")
+}
+
+model SessionAttendee {
+  id         String   @id @default(uuid()) @db.Uuid
+  session_id String   @db.Uuid
+  student_id String   @db.Uuid
+  joined_at  DateTime @default(now()) @db.Timestamptz()
+
+  session Session @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [student_id], references: [id], onDelete: Cascade)
+
+  @@unique([session_id, student_id])
+  @@map("session_attendees")
+}

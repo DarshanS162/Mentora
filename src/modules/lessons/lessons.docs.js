@@ -1,0 +1,34 @@
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Lesson:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *         title:
+ *           type: string
+ *         description:
+ *           type: string
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *       required:
+ *         - id
+ *         - title
+ *
+ *     CreateLessonRequest:
+ *       type: object
+ *       properties:
+ *         title:
+ *           type: string
+ *         description:
+ *           type: string
+ *       required:
+ *         - title
+ */
+
